@@ -23,6 +23,9 @@ policy layer for Docker Desktop's backend process.
 - `compose.yml`: default Windows-friendly userspace exit-node setup.
 - `compose.kernel.yml`: optional kernel-mode override for better performance and
   fuller protocol support.
+- `compose.northbridge-control-client.yml`: optional client override for the
+  self-hosted Northbridge Control trial.
+- `northbridge-control/`: optional self-hosted control-server trial stack.
 - `.env.example`: copy to `.env` and add your auth key.
 
 ## Start on Windows
@@ -133,6 +136,42 @@ docker compose -f compose.yml -f compose.kernel.yml up -d
 Kernel mode needs `/dev/net/tun`, `NET_ADMIN`, `NET_RAW`, and IP forwarding
 inside the Docker Linux VM. If Docker Desktop or your endpoint policy blocks
 those permissions, use the default userspace mode instead.
+
+## Optional Northbridge Control Trial
+
+This repo includes a trial self-hosted coordination server stack in
+`northbridge-control/` plus a client override for this container. The override
+stores client state in `northbridge-control-state/` so
+it does not replace the default `northbridge-state/` registration.
+
+Use this only with organizational approval. It does not bypass Zscaler if policy
+blocks overlay VPN behavior, TLS-inspects the control-server hostname, or blocks
+the required UDP traffic.
+
+1. Deploy the public control-server stack from `northbridge-control/README.md`.
+2. Create a control-server preauth key.
+3. In the root `.env`, set:
+
+   ```text
+   TS_AUTHKEY=<northbridge-control-preauth-key>
+   NORTHBRIDGE_CONTROL_URL=https://control.yourdomain.example
+   TS_EXTRA_ARGS=--advertise-exit-node
+   ```
+
+4. Start Northbridge against the self-hosted control server:
+
+   ```powershell
+   docker compose -f compose.yml -f compose.northbridge-control-client.yml up -d
+   docker compose exec northbridge tailscale status
+   ```
+
+5. On the control-server host, from the `northbridge-control/` directory,
+   approve the exit-node route:
+
+   ```bash
+   docker compose exec northbridge-control /ko-app/northbridge-control --config /etc/northbridge-control/config.yaml nodes list-routes
+   docker compose exec northbridge-control /ko-app/northbridge-control --config /etc/northbridge-control/config.yaml nodes approve-routes --identifier <NODE_ID> --routes 0.0.0.0/0
+   ```
 
 ## Useful Commands
 

@@ -1,0 +1,7 @@
+services:
+  northbridge:
+    environment:
+      TS_STATE_DIR: /var/lib/northbridge-control-state
+      TS_EXTRA_ARGS: "--login-server=${NORTHBRIDGE_CONTROL_URL:?Set NORTHBRIDGE_CONTROL_URL in .env} ${TS_EXTRA_ARGS:---advertise-exit-node}"
+    volumes:
+      - ./northbridge-control-state:/var/lib/northbridge-control-state

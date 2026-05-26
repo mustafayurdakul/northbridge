@@ -1,2 +1,8 @@
 .env
 northbridge-state/
+northbridge-control-state/
+northbridge-control/.env
+northbridge-control/config/config.yaml
+northbridge-control/lib/
+northbridge-control/caddy-data/
+northbridge-control/caddy-config/

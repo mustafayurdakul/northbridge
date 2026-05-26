@@ -1,0 +1,3 @@
+{$NORTHBRIDGE_CONTROL_HOST} {
+	reverse_proxy northbridge-control:8080
+}
